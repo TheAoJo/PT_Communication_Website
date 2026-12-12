@@ -1,3 +1,5 @@
 .superpowers/
 unidesk/uploads/projects/*
 !unidesk/uploads/projects/.gitkeep
+!unidesk/uploads/projects/sample1.pdf
+!unidesk/uploads/projects/sample2.pdf
