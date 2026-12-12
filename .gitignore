@@ -1,0 +1,3 @@
+.superpowers/
+unidesk/uploads/projects/*
+!unidesk/uploads/projects/.gitkeep
