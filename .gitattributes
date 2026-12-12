@@ -1,0 +1,3 @@
+# Keep shell scripts LF so bash in WSL/Ubuntu runs them; treat PDFs as binary.
+*.sh text eol=lf
+*.pdf binary
