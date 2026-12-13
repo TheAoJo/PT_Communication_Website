@@ -18,6 +18,24 @@ bash scripts/deploy.sh
 
 Target address (run in Ubuntu): `hostname -I`. From Kali, attack that IP.
 
+## Stop the lab
+
+```bash
+bash scripts/stop.sh                 # stop all lab services AND disable auto-start on boot
+bash scripts/stop.sh --keep-enabled  # stop now, but let them start again on next boot
+```
+
+Or kill the whole WSL VM from **Windows** (PowerShell/cmd), no login needed:
+
+```powershell
+wsl --shutdown
+```
+
+## User model (important)
+
+- The WSL **default user is `root`** — open Ubuntu (`wsl -d Ubuntu`) and you land as root with full control, no `sudo` needed. Admin the box from here.
+- `labuser` / `labuser123` is the **deliberately weak, unprivileged** SSH foothold (Task 9). It is *not* an admin and cannot `sudo` — that is by design. Do not run admin commands as `labuser`; if you get `sudo: ... I'm afraid I can't do that`, you are in the labuser shell — `exit` and reopen as the default (root) user.
+
 ## Seed accounts (lab-only)
 
 | Role | Email (login) | Password |

@@ -1,4 +1,7 @@
 .superpowers/
+
+# Local deliverables — task report PDFs/zip and their HTML build scraps
+reports/
 unidesk/uploads/projects/*
 !unidesk/uploads/projects/.gitkeep
 !unidesk/uploads/projects/sample1.pdf
