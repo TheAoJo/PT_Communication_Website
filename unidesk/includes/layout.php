@@ -1,5 +1,22 @@
 <?php
 // Shared page chrome: academic palette, top bar, role-based sidebar.
+
+// VULNERABLE (intentional): naive SQL-injection "filter". Removes the word "or"
+// and "--" line comments only. Bypassable with || and # (e.g. ' || 1=1#) and with
+// UNION-based injection. A real fix is parameterized queries, not blacklisting.
+function naive_sql_filter(?string $s): string {
+    $s = (string) $s;
+    $s = preg_replace('/\bor\b/i', '', $s);
+    return str_replace('--', '', $s);
+}
+
+// VULNERABLE (intentional): naive stored-XSS "filter". Strips <script> tags only.
+// Bypassable with event-handler vectors such as <img src=x onerror=...> or
+// <svg onload=...>. A real fix is contextual output encoding + CSP.
+function weak_xss_filter(?string $s): string {
+    return preg_replace('#</?\s*script[^>]*>#i', '', (string) $s);
+}
+
 function render_header(string $title, ?array $user): void {
     $role = $user['role'] ?? null;
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">';

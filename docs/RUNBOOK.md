@@ -38,7 +38,7 @@ wsl --shutdown
 
 ## Seed accounts (lab-only)
 
-Roster: **10 students, 5 professors, 2 chairs** (17 users). Login is by **email**; passwords are stored with **reversible AES encryption** (`HEX(AES_ENCRYPT(pw, key))`), key hardcoded in `unidesk/config/db.php` (`UNIDESK_PW_KEY`) — decryptable, not merely crackable.
+Roster: **10 students, 5 professors, 2 chairs** (17 users). Login is by **email**; passwords are stored with **reversible AES encryption** (`HEX(AES_ENCRYPT(pw, key))`), key hardcoded in `unidesk/config/secret.php` (`UNIDESK_PW_KEY`) — decryptable, not merely crackable.
 
 | Role | Email (login) | Password |
 |---|---|---|
@@ -75,18 +75,18 @@ The two **confidential** inquiries (student2, student4) are the IDOR targets.
 
 | Page / service | Vulnerability | Stage | Quick exploit |
 |---|---|---|---|
-| `login.php` | SQL injection | Web Proxies / Web Fundamentals | login `uid=' OR 1=1 -- ` (any password) |
-| `config/db.php` + `users.password` | Reversible password encryption (key in source) | Post-exploitation / loot | dump hex passwords via SQLi, read `UNIDESK_PW_KEY` from source, then `SELECT AES_DECRYPT(UNHEX(password),'un1desk-l3gacy-aes-key') FROM users;` |
-| `submit_project.php` | Unrestricted file upload | Payloads & Shell | upload `shell.php`, browse `/unidesk/uploads/projects/shell.php?c=id` |
-| `view_inquiry.php` | IDOR | Web Proxies | change `?id=` to read other students' confidential inquiries |
-| `inquiry_portal.php` | Stored XSS | Web Proxies | submit an inquiry whose subject is `<script>…</script>`; fires in the staff dashboard |
-| `chair_dashboard.php` | Command injection | Web Proxies | System Tools host field: `127.0.0.1; id` |
+| `login.php` | SQL injection (naive `or`/`--` filter) | Web Proxies / Web Fundamentals | filter-evading login `uid=' \|\| 1=1#` (any password); UNION for data extraction / sqlmap with tamper |
+| `config/secret.php` + `users.password` | Reversible password encryption (key in source) | Post-exploitation / loot | dump hex passwords via SQLi, read the key from `config/secret.php` (via shell), then `SELECT AES_DECRYPT(UNHEX(password),'un1desk-l3gacy-aes-key') FROM users;` |
+| `submit_project.php` | File upload (`.php*` blacklist + Content-Type check) | Payloads & Shell | upload `shell.phtml` with spoofed `Content-Type: application/pdf`, browse `/unidesk/uploads/projects/shell.phtml?c=id` |
+| `view_inquiry.php` | IDOR (ids base64-tokenized) | Web Proxies | base64-encode another id into `?ref=` (e.g. `MQ==` for 1) to read others' confidential inquiries |
+| `inquiry_portal.php` | Stored XSS (`<script>` filter) | Web Proxies | submit an inquiry whose subject is `<img src=x onerror=alert(1)>`; fires in the staff dashboard |
+| `chair_dashboard.php` | Command injection (metachar blacklist) | Web Proxies | System Tools host field with a newline: `127.0.0.1` + newline + `id` |
 | FTP (21) | Anonymous login | Attacking Common Services | `ftp anonymous@<target>` → `backup/` |
 | SSH (22) | Weak password | Attacking Common Services | `ssh labuser@<target>` / `labuser123` |
 | host | www-data → root | Linux Privilege Escalation | as www-data: write `BACKUP_CMD` into `/etc/unidesk/sysdiag.conf`, then `sudo /usr/local/bin/sysdiag.sh` |
 
 ## Information-gathering hints (planted)
 
-- HTML comment in `login.php`: `backup_admin_portal.php` (hidden legacy page) and `dev@unidesk.local`.
+- `backup_admin_portal.php` is an unlinked legacy page with no hint — discover it by directory brute-forcing (`gobuster`/`ffuf` with a PHP extension list).
 - `/var/backups/db_root_note.txt` holds the MySQL root password.
-- `unidesk/config/db.php` holds `UNIDESK_PW_KEY` — the AES key that decrypts every stored user password.
+- `unidesk/config/secret.php` holds `UNIDESK_PW_KEY` — the AES key that decrypts every stored user password.

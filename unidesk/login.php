@@ -4,10 +4,12 @@ require_once __DIR__ . '/includes/layout.php';
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $uid = $_POST['uid'] ?? '';
-    $pw  = $_POST['pw'] ?? '';
-    // VULNERABLE (intentional): SQL built by string concatenation -> SQL injection.
-    // Password stored with REVERSIBLE AES encryption (key hardcoded in config/db.php),
+    // VULNERABLE (intentional): a naive blacklist filter (strips "or" and "--") is the
+    // only defense, then SQL is still built by string concatenation -> SQL injection.
+    // Bypass the filter with ' || 1=1# (or UNION-based injection for data extraction).
+    $uid = naive_sql_filter($_POST['uid'] ?? '');
+    $pw  = naive_sql_filter($_POST['pw'] ?? '');
+    // Password stored with REVERSIBLE AES encryption (key in config/secret.php),
     // not a one-way hash: the stored value can be decrypted back to plaintext.
     $sql = "SELECT * FROM users WHERE email = '$uid' AND password = HEX(AES_ENCRYPT('$pw','" . UNIDESK_PW_KEY . "')) LIMIT 1";
     $res = q($sql);
@@ -22,8 +24,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 render_header('Sign In', null);
 ?>
-<!-- Dev Note: backup_admin_portal.php kept for emergency access -->
-<!-- TODO(dev@unidesk.local): rotate the legacy password-encryption key before launch -->
 <div class="auth-card">
   <h1>UniDesk</h1>
   <p class="muted">Department Portal</p>

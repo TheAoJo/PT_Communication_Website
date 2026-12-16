@@ -1,11 +1,9 @@
 <?php
 // UniDesk database connection (lab). Credentials intentionally left in source.
 
-// VULNERABLE (intentional): passwords are stored with REVERSIBLE AES encryption,
-// not a one-way hash. The key is hardcoded here in source — anyone who reads this
-// file (via the file-upload web shell or source disclosure) can decrypt every
-// stored password with AES_DECRYPT(UNHEX(password), UNIDESK_PW_KEY).
-define('UNIDESK_PW_KEY', 'un1desk-l3gacy-aes-key');
+// The reversible password-encryption key lives in a separate secrets file.
+// (Still in source — an attacker who reads config/secret.php can decrypt every password.)
+require_once __DIR__ . '/secret.php';
 
 function db(): mysqli {
     static $conn = null;

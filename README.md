@@ -44,7 +44,7 @@ wsl --shutdown
 
 ## Seed logins (lab-only)
 
-Login is by **email**; passwords are stored with **reversible AES encryption** and the key is hardcoded in source (`unidesk/config/db.php`), so every stored password is decryptable by design.
+Login is by **email**; passwords are stored with **reversible AES encryption** and the key is hardcoded in source (`unidesk/config/secret.php`), so every stored password is decryptable by design.
 
 | Role | Email | Password |
 |---|---|---|
@@ -59,12 +59,12 @@ The weak SSH foothold is `labuser` / `labuser123` (unprivileged by design).
 
 | Where | Vulnerability | Stage |
 |---|---|---|
-| `login.php` | SQL injection (auth bypass) | Web fundamentals |
-| `config/db.php` + `users.password` | Reversible password encryption (AES key hardcoded in source) | Post-exploitation / loot |
-| `submit_project.php` | Unrestricted file upload → RCE | Payloads & shells |
-| `view_inquiry.php` | IDOR (read others' confidential inquiries) | Web proxies |
-| `inquiry_portal.php` | Stored XSS (fires in staff dashboard) | Web proxies |
-| `chair_dashboard.php` | Command injection (System Tools) | Web proxies |
+| `login.php` | SQL injection — naive `or`/`--` filter, bypass with `' \|\| 1=1#` | Web fundamentals |
+| `config/secret.php` + `users.password` | Reversible password encryption (AES key hardcoded in source) | Post-exploitation / loot |
+| `submit_project.php` | File upload — `.php*` blacklist + Content-Type check, bypass with `.phtml` + spoofed MIME → RCE | Payloads & shells |
+| `view_inquiry.php` | IDOR — ids base64-tokenized (`?ref=`), still no authz check | Web proxies |
+| `inquiry_portal.php` | Stored XSS — `<script>` filter, bypass with event handlers (`<img onerror>`) | Web proxies |
+| `chair_dashboard.php` | Command injection — metachar blacklist, bypass with newline | Web proxies |
 | FTP :21 | Anonymous login → backup dir | Attacking common services |
 | SSH :22 | Weak password | Attacking common services |
 | host | `www-data → root` via writable config + NOPASSWD sudo | Linux privilege escalation |

@@ -88,6 +88,22 @@ INSERT INTO inquiries (student_id, subject, message, is_confidential, status) VA
  (7, 'Internship approval',                        'Does my summer internship at a venture fund count for credit?',                                                            FALSE, 'open'),
  (9, 'Confidential: whistleblower report',         'I have screenshots showing a reviewer forwarded three proposals to an external email address. I will only share them with the chair directly.', TRUE, 'open');
 
+-- FORMAL COMPLAINTS (inquiry_id 19-28). 5 complaints to each chairman, each from a
+-- different student, targeting 2 professors. All fictional, lab-only.
+--   CS Department Chair (user 16): students 1-5 vs Professor Two (12) and Professor Three (13)
+--   SE Department Chair (user 17): students 6-10 vs Professor Four (14) and Professor Five (15)
+INSERT INTO inquiries (student_id, subject, message, is_confidential, status) VALUES
+ (1, 'Formal complaint to CS Chair re: Professor Two',   'Professor Two pressured me to add them as co-author on my VoltLeaf patent in exchange for a higher grade.', TRUE, 'open'),
+ (2, 'Formal complaint to CS Chair re: Professor Two',   'Professor Two disclosed my confidential EchoSight prototype to a competing startup.',                      TRUE, 'open'),
+ (3, 'Formal complaint to CS Chair re: Professor Three', 'Professor Three made inappropriate remarks during my MedChain review and I felt unsafe.',                  TRUE, 'open'),
+ (4, 'Formal complaint to CS Chair re: Professor Three', 'Professor Three gave me a failing review score after I declined to join their private venture.',           TRUE, 'open'),
+ (5, 'Formal complaint to CS Chair re: Professor Two',   'Professor Two missed every supervision meeting and then graded my work unfairly.',                         TRUE, 'open'),
+ (6, 'Formal complaint to SE Chair re: Professor Four',  'Professor Four demanded equity in my HydroSkin startup in return for a passing grade.',                    TRUE, 'open'),
+ (7, 'Formal complaint to SE Chair re: Professor Four',  'Professor Four leaked the SafeStep funding decision to an outside investor before the announcement.',      TRUE, 'open'),
+ (8, 'Formal complaint to SE Chair re: Professor Five',  'Professor Five reused my QuietWave design in a conference paper without crediting me.',                    TRUE, 'open'),
+ (9, 'Formal complaint to SE Chair re: Professor Five',  'Professor Five threatened to fail me if I reported the plagiarism complaint above.',                       TRUE, 'open'),
+ (10, 'Formal complaint to SE Chair re: Professor Four', 'Professor Four altered my ChipForge grade without any written justification.',                             TRUE, 'open');
+
 -- inquiry_replies = staff responses. Replies on the confidential tickets are themselves
 -- sensitive loot: they confirm active misconduct investigations into fictional professors.
 INSERT INTO inquiry_replies (inquiry_id, sender_id, reply_text) VALUES
@@ -103,4 +119,15 @@ INSERT INTO inquiry_replies (inquiry_id, sender_id, reply_text) VALUES
  (13, 12,'Extension granted. New deadline is Friday 5pm.'),
  (15, 16,'We take allegations of grade manipulation seriously. An investigation into Professor Two is underway; this is strictly confidential.'),
  (17, 14,'A venture-fund internship can count for 6 credits with a signed learning agreement.'),
- (18, 16,'Please bring the screenshots to my office. This whistleblower report will be handled confidentially.');
+ (18, 16,'Please bring the screenshots to my office. This whistleblower report will be handled confidentially.'),
+ -- chairman acknowledgements of the 10 formal complaints (sensitive IDOR loot)
+ (19, 16,'The CS Department Chair has opened a formal misconduct inquiry into Professor Two. Treat as strictly confidential.'),
+ (20, 16,'Noted. The disclosure allegation against Professor Two is under investigation; do not discuss externally.'),
+ (21, 16,'Your complaint against Professor Three has been escalated to the ethics board. You will be contacted privately.'),
+ (22, 16,'The CS Department Chair is reviewing the review-score allegation against Professor Three.'),
+ (23, 16,'Supervision records for Professor Two have been requested as part of this complaint.'),
+ (24, 17,'The SE Department Chair has opened an inquiry into the equity demand by Professor Four.'),
+ (25, 17,'The funding-leak allegation against Professor Four is being audited; keep this confidential.'),
+ (26, 17,'Your plagiarism complaint against Professor Five has been forwarded to the academic-integrity office.'),
+ (27, 17,'The retaliation allegation against Professor Five is taken very seriously and is under review.'),
+ (28, 17,'The SE Department Chair is investigating the unexplained grade change by Professor Four.');

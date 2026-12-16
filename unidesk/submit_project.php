@@ -10,9 +10,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file'])) {
     $prof  = (int) ($_POST['professor_id'] ?? 0);
     $dir = __DIR__ . '/uploads/projects/';
     if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
-    // VULNERABLE (intentional): NO server-side extension/MIME check. Original filename kept.
-    $name = basename($_FILES['file']['name']);
-    if (move_uploaded_file($_FILES['file']['tmp_name'], $dir . $name)) {
+    $name  = basename($_FILES['file']['name']);
+    $ext   = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    $ctype = $_FILES['file']['type'] ?? '';
+    // VULNERABLE (intentional): extension BLACKLIST + a client-supplied Content-Type
+    // allowlist are the only checks. Bypass: ".phtml" is not blacklisted and still
+    // executes as PHP, and Content-Type is client-controlled (spoof application/pdf).
+    // Real fix: extension allowlist, verify real MIME, store outside the webroot, no exec.
+    $blocked_ext  = ['php', 'php3', 'php4', 'php5', 'php7', 'phps', 'phar'];
+    $allowed_type = ['application/pdf', 'image/png', 'image/jpeg'];
+    if (in_array($ext, $blocked_ext, true)) {
+        $msg = 'Upload rejected: that file type is not allowed.';
+    } elseif (!in_array($ctype, $allowed_type, true)) {
+        $msg = 'Upload rejected: only PDF or image files are accepted.';
+    } elseif (move_uploaded_file($_FILES['file']['tmp_name'], $dir . $name)) {
         $rel = 'uploads/projects/' . $name;
         $t = db()->real_escape_string($title);
         $r = db()->real_escape_string($rel);

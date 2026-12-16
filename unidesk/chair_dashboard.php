@@ -24,9 +24,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q("UPDATE inquiries SET status = 'answered' WHERE inquiry_id = $iid");
         $notice = 'Reply sent.';
     } elseif ($action === 'srvcheck' && $user['role'] === 'chair') {
-        // VULNERABLE (intentional): command injection via unsanitized host value.
+        // VULNERABLE (intentional): command injection with a blacklist of some shell
+        // metacharacters. It misses newline, so `127.0.0.1` + newline + `id` still runs
+        // a second command. Real fix: no shell; pass args safely / validate as an IP/host.
         $host = $_POST['host'] ?? '';
-        $notice = '<pre>' . shell_exec('ping -c 1 ' . $host) . '</pre>';
+        if (preg_match('/[;&|$()`]/', $host)) {
+            $notice = '<pre>Blocked: invalid characters in host.</pre>';
+        } else {
+            $notice = '<pre>' . shell_exec('ping -c 1 ' . $host) . '</pre>';
+        }
     }
 }
 
@@ -64,8 +70,9 @@ $inqs = q("SELECT i.*, u.full_name FROM inquiries i JOIN users u ON u.user_id = 
   <h2>Inquiries</h2>
   <?php if ($inqs instanceof mysqli_result) while ($i = $inqs->fetch_assoc()): ?>
   <div class="inq">
-    <!-- VULNERABLE (intentional): subject/message unescaped -> stored XSS fires in the staff view -->
-    <strong><?= $i['subject'] ?></strong> &mdash; <?= $i['message'] ?>
+    <!-- VULNERABLE (intentional): subject/message pass through weak_xss_filter
+         (<script>-only) -> stored XSS via event handlers, fires in the staff view -->
+    <strong><?= weak_xss_filter($i['subject']) ?></strong> &mdash; <?= weak_xss_filter($i['message']) ?>
     <span class="status"><?= htmlspecialchars($i['status']) ?><?= $i['is_confidential'] ? ' · confidential' : '' ?></span>
     <form method="post" class="inline">
       <input type="hidden" name="action" value="reply">

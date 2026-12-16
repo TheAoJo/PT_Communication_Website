@@ -34,8 +34,10 @@ render_header('Chair Inquiries', $user);
     <h2>My inquiries</h2>
     <?php if ($list instanceof mysqli_result) while ($r = $list->fetch_assoc()): ?>
       <div class="inq">
-        <!-- VULNERABLE (intentional): subject rendered WITHOUT escaping -> stored XSS -->
-        <a href="view_inquiry.php?id=<?= (int) $r['inquiry_id'] ?>"><?= $r['subject'] ?></a>
+        <!-- VULNERABLE (intentional): subject passed through a naive <script>-only filter
+             (weak_xss_filter) -> stored XSS via event-handler vectors. Inquiry id is
+             base64-encoded in ?ref= (obscurity, not access control -> still IDOR). -->
+        <a href="view_inquiry.php?ref=<?= base64_encode((string) (int) $r['inquiry_id']) ?>"><?= weak_xss_filter($r['subject']) ?></a>
         <span class="status"><?= htmlspecialchars($r['status']) ?></span>
       </div>
     <?php endwhile; ?>
