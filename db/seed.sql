@@ -4,6 +4,14 @@
 -- recover the key from source (file-upload web shell / source disclosure), then
 --   SELECT AES_DECRYPT(UNHEX(password), 'un1desk-l3gacy-aes-key') FROM users;
 -- recovers every plaintext password. All accounts are lab-only placeholders.
+--
+-- THEME (IP-incubator): UniDesk is a university startup/innovation incubator portal.
+-- The "crown jewels" an attacker is after: students' confidential venture proposals
+-- (unpublished, pre-patent ideas worth stealing/selling), reviewer notes signalling
+-- which ideas are most valuable, and confidential chair-student tickets containing
+-- misconduct complaints against (fictional) professors. All ventures, people, and
+-- allegations below are FICTIONAL and lab-only; no real persons or data.
+--
 -- Roster: 10 students (user_id 1-10), 5 professors (11-15), 2 chairs (16-17).
 -- Insert order is deterministic so the foreign keys below (student_id / professor_id)
 -- map to known user_ids. Students are inserted first so student1 stays user_id 1
@@ -27,70 +35,72 @@ INSERT INTO users (university_id, full_name, email, password, role) VALUES
  ('P2004','Professor Four',  'prof4@unidesk.local', HEX(AES_ENCRYPT('Tenure2023','un1desk-l3gacy-aes-key')),  'professor'),
  ('P2005','Professor Five',  'prof5@unidesk.local', HEX(AES_ENCRYPT('Lectures1','un1desk-l3gacy-aes-key')),   'professor'),
  -- chairs (user_id 16-17)
- ('C3001','Chair Chair',    'chair@unidesk.local',  HEX(AES_ENCRYPT('chairboss','un1desk-l3gacy-aes-key')),   'chair'),
- ('C3002','Chair Two',      'chair2@unidesk.local', HEX(AES_ENCRYPT('deanlist22','un1desk-l3gacy-aes-key')),  'chair');
+ ('C3001','CS Department Chairman', 'chair@unidesk.local',  HEX(AES_ENCRYPT('chairboss','un1desk-l3gacy-aes-key')),   'chair'),
+ ('C3002','SE Department Chairman', 'chair2@unidesk.local', HEX(AES_ENCRYPT('deanlist22','un1desk-l3gacy-aes-key')),  'chair');
 
--- project_submissions: student_id -> users, professor_id -> users.
--- submission_id 2 (Secure Web Apps, pending) is the one the grade round-trip test targets.
--- Mix of graded / pending so the dashboards and the chair grading flow have real content.
+-- project_submissions = confidential VENTURE PROPOSALS (the crown jewels). The venture
+-- titles are the "candy"; the reviewer feedback signals which ideas are most valuable
+-- to steal. submission_id 2 (AgriSense, pending, student1 -> prof11) is the grade
+-- round-trip test target and must stay row 2 / pending / owned by student1.
 INSERT INTO project_submissions (student_id, professor_id, project_title, file_path, grade, feedback) VALUES
- (1, 11, 'Intro to Networks',            'uploads/projects/sample1.pdf', 'B+',  'Good baseline, expand the analysis.'),
- (1, 11, 'Secure Web Apps',              'uploads/projects/sample2.pdf', NULL,  NULL),
- (3, 11, 'Database Security',            'uploads/projects/sample1.pdf', NULL,  NULL),
- (2, 12, 'Operating Systems Lab',        'uploads/projects/sample1.pdf', 'A-',  'Solid scheduling section.'),
- (2, 11, 'Cryptography Basics',          'uploads/projects/sample2.pdf', NULL,  NULL),
- (3, 13, 'Machine Learning Fundamentals','uploads/projects/sample1.pdf', 'B',   'Revisit your evaluation metrics.'),
- (4, 12, 'Web Development Capstone',     'uploads/projects/sample2.pdf', 'A',   'Excellent, production-quality work.'),
- (4, 14, 'Mobile App Security',          'uploads/projects/sample1.pdf', NULL,  NULL),
- (5, 11, 'Network Defense Project',      'uploads/projects/sample2.pdf', 'B+',  'Good firewall analysis; expand on IDS.'),
- (5, 15, 'Data Structures Portfolio',    'uploads/projects/sample1.pdf', 'C+',  'Works, but review your time complexity.'),
- (6, 13, 'Cloud Infrastructure Report',  'uploads/projects/sample2.pdf', NULL,  NULL),
- (6, 12, 'Ethical Hacking Writeup',      'uploads/projects/sample1.pdf', 'A-',  'Great methodology; cite your sources.'),
- (7, 14, 'Database Normalization Study', 'uploads/projects/sample2.pdf', 'B-',  'Third normal form needs work.'),
- (7, 11, 'IoT Threat Model',             'uploads/projects/sample1.pdf', NULL,  NULL),
- (8, 15, 'Compiler Design Mini-Project', 'uploads/projects/sample2.pdf', 'B+',  'Parser is clean.'),
- (8, 13, 'Secure Coding Review',         'uploads/projects/sample1.pdf', NULL,  NULL),
- (9, 12, 'Penetration Test Report',      'uploads/projects/sample2.pdf', 'A',   'Thorough engagement; well scoped.'),
- (9, 14, 'Reverse Engineering Lab',      'uploads/projects/sample1.pdf', NULL,  NULL),
- (10, 11, 'Digital Forensics Case Study','uploads/projects/sample2.pdf', 'B',   'Chain of custody needs detail.'),
- (10, 15, 'Blockchain Prototype',        'uploads/projects/sample1.pdf', NULL,  NULL);
+ (1, 11, 'NeuroLace: non-invasive BCI wristband',               'uploads/projects/sample1.pdf', 'A',  'Patent-worthy. Fast-track to the IP committee; est. licensing value $1.2M. Do not circulate.'),
+ (1, 11, 'AgriSense: autonomous soil-nitrogen drone swarm',      'uploads/projects/sample2.pdf', NULL, NULL),
+ (3, 11, 'MedChain: tamper-proof vaccine cold-chain ledger',     'uploads/projects/sample1.pdf', NULL, NULL),
+ (2, 12, 'VoltLeaf: printable perovskite solar film',            'uploads/projects/sample1.pdf', 'A-', 'Strong IP. File a provisional patent before any publication.'),
+ (2, 11, 'EchoSight: echolocation navigation for the blind',     'uploads/projects/sample2.pdf', NULL, NULL),
+ (3, 13, 'FarmaPrint: on-demand 3D-printed generics',            'uploads/projects/sample1.pdf', 'B+', 'Regulatory risk, but high market value. Keep under NDA.'),
+ (4, 12, 'HydroSkin: atmospheric water-harvesting fabric',       'uploads/projects/sample2.pdf', 'A',  'Exceptional. Competitor interest likely; restrict access immediately.'),
+ (4, 14, 'SwarmGuard: wildfire-detection microdrones',           'uploads/projects/sample1.pdf', NULL, NULL),
+ (5, 11, 'NanoPatch: needle-free transdermal insulin',           'uploads/projects/sample2.pdf', 'A-', 'Pharma licensing potential $3M+. Flag for patent counsel.'),
+ (5, 15, 'QuietWave: active noise-cancelling window film',       'uploads/projects/sample1.pdf', 'B',  'Solid but incremental; lower resale value.'),
+ (6, 13, 'BioWeld: self-healing concrete microbes',              'uploads/projects/sample2.pdf', NULL, NULL),
+ (6, 12, 'PocketLab: smartphone PCR diagnostics',                'uploads/projects/sample1.pdf', 'A',  'Crown-jewel idea. NDA only; keep off shared drives.'),
+ (7, 14, 'OrbitMesh: low-cost LEO IoT backhaul',                 'uploads/projects/sample2.pdf', 'B+', 'Capital-intensive but a strong IP moat.'),
+ (7, 11, 'GreenHash: carbon-negative datacenter cooling',        'uploads/projects/sample1.pdf', NULL, NULL),
+ (8, 15, 'SafeStep: fall-prediction wearable for the elderly',   'uploads/projects/sample2.pdf', 'A-', 'Insurer partnerships likely; protect before pitch day.'),
+ (8, 13, 'ReefSeed: robotic coral-restoration pods',             'uploads/projects/sample1.pdf', NULL, NULL),
+ (9, 12, 'MindMirror: depression biomarker from voice',          'uploads/projects/sample2.pdf', 'A',  'Sensitive and valuable. Competitor X is active in this space.'),
+ (9, 14, 'ChipForge: open-source RISC-V secure enclave',         'uploads/projects/sample1.pdf', NULL, NULL),
+ (10, 11, 'LinguaLoop: real-time sign-language gloves',          'uploads/projects/sample2.pdf', 'B+', 'Good traction; moderate licensing value.'),
+ (10, 15, 'HydroSkin v2: prototype yield notes',                 'uploads/projects/sample1.pdf', NULL, NULL);
 
--- inquiries: several CONFIDENTIAL ones are the IDOR targets. All content is fake,
--- lab-only placeholder text (no real personal data).
--- inquiry_id 1 is Student Two's confidential exam-deferral request (primary IDOR target).
+-- inquiries = CHAIR-STUDENT TICKETS. The confidential ones (is_confidential = TRUE) are
+-- the IDOR crown jewels: misconduct complaints against FICTIONAL professors, IP-leak
+-- reports, and whistleblower tickets. inquiry_id 1 (Student Two) is the primary IDOR
+-- target. All allegations are fictional lab content.
 INSERT INTO inquiries (student_id, subject, message, is_confidential, status) VALUES
- (2, 'Confidential: exam deferral',            'I need to defer my exam for medical reasons (private).',                    TRUE,  'open'),
- (1, 'Course equivalence question',            'Can CS201 transfer as credit?',                                             FALSE, 'open'),
- (3, 'Grade appeal',                           'I would like to appeal my CS101 grade.',                                    FALSE, 'open'),
- (4, 'Confidential: scholarship status',       'Please keep my scholarship details private.',                              TRUE,  'open'),
- (5, 'Timetable clash',                        'CS301 and CS305 are scheduled at the same time.',                          FALSE, 'answered'),
- (6, 'Confidential: academic misconduct appeal','Appealing the plagiarism finding on my last submission; case ref AM-2041.', TRUE,  'open'),
- (7, 'Library access issue',                   'My card will not scan at the east wing.',                                   FALSE, 'answered'),
- (1, 'Lab equipment request',                  'Can I borrow a managed switch for the capstone?',                           FALSE, 'open'),
- (8, 'Confidential: medical accommodation',    'Requesting extra exam time; certificate ref MED-0087 is on file.',          TRUE,  'open'),
- (9, 'Enrollment question',                    'Can I add the elective after the deadline?',                                FALSE, 'answered'),
- (3, 'Confidential: financial hardship',       'Requesting a fee extension; my stipend was delayed this term.',             TRUE,  'open'),
- (10, 'Parking permit',                        'How do I get a semester parking permit?',                                   FALSE, 'answered'),
- (2, 'Project extension',                      'Requesting three extra days on the OS lab.',                                FALSE, 'answered'),
- (6, 'Reference letter request',               'Could Professor Two write me a reference?',                                 FALSE, 'open'),
- (4, 'Confidential: grade dispute',            'The ML grade seems inconsistent with the rubric; please review privately.', TRUE,  'open'),
- (5, 'Wi-Fi credentials',                      'Eduroam keeps disconnecting in the lab.',                                   FALSE, 'answered'),
- (7, 'Internship approval',                    'Does my summer internship count for credit?',                               FALSE, 'open'),
- (9, 'Confidential: visa documentation',       'Need an enrollment letter for my visa renewal; please keep it on file.',    TRUE,  'open');
+ (2, 'Confidential: my proposal was leaked',       'I submitted NeuroLace to Professor Two for review. A startup I never contacted emailed me about the exact concept last week. I believe my pre-patent proposal was shared outside the committee.', TRUE,  'open'),
+ (1, 'Submission deadline question',               'Can I update my AgriSense proposal after the cutoff?',                                                                     FALSE, 'open'),
+ (3, 'Review score appeal',                        'I would like to appeal the review score on MedChain.',                                                                     FALSE, 'open'),
+ (4, 'Confidential: pressured for equity',         'Professor Four said my HydroSkin review would improve if I added them as a co-founder with 15% equity. This feels coercive.', TRUE, 'open'),
+ (5, 'Pitch day clash',                            'Pitch day overlaps with my final exam.',                                                                                   FALSE, 'answered'),
+ (6, 'Confidential: funding shortlist leaked',     'The committee funding shortlist is circulating in a student group chat before the official announcement. PocketLab details are in it.', TRUE, 'open'),
+ (7, 'Library access issue',                       'My card will not scan at the east wing.',                                                                                  FALSE, 'answered'),
+ (1, 'NDA question',                               'Do reviewers sign an NDA before reading our proposals?',                                                                   FALSE, 'open'),
+ (8, 'Confidential: accommodation request',        'Requesting extra time for pitch prep; medical certificate ref MED-0087 is on file.',                                       TRUE,  'open'),
+ (9, 'Elective enrollment',                        'Can I add the entrepreneurship elective late?',                                                                            FALSE, 'answered'),
+ (3, 'Confidential: conflict of interest',         'Professor Three sits on the advisory board of a company competing with my FarmaPrint idea and is reviewing it. This looks like a conflict of interest.', TRUE, 'open'),
+ (10, 'Parking permit',                            'How do I get a semester parking permit?',                                                                                  FALSE, 'answered'),
+ (2, 'Prototype extension',                        'Requesting three extra days on the EchoSight prototype.',                                                                  FALSE, 'answered'),
+ (6, 'Reference letter request',                   'Could the chair write me a reference for an incubator application?',                                                       FALSE, 'open'),
+ (4, 'Confidential: grade manipulation alleged',   'I was told Professor Two changed a peer review score in exchange for being added to a patent. Please investigate discreetly.', TRUE, 'open'),
+ (5, 'Wi-Fi credentials',                          'Eduroam keeps disconnecting in the lab.',                                                                                  FALSE, 'answered'),
+ (7, 'Internship approval',                        'Does my summer internship at a venture fund count for credit?',                                                            FALSE, 'open'),
+ (9, 'Confidential: whistleblower report',         'I have screenshots showing a reviewer forwarded three proposals to an external email address. I will only share them with the chair directly.', TRUE, 'open');
 
--- inquiry_replies: staff responses (and a couple of student follow-ups) so threads
--- have real back-and-forth. sender_id -> users. Replies on confidential inquiries
--- (1 and 6) are extra-sensitive loot once IDOR exposes them.
+-- inquiry_replies = staff responses. Replies on the confidential tickets are themselves
+-- sensitive loot: they confirm active misconduct investigations into fictional professors.
 INSERT INTO inquiry_replies (inquiry_id, sender_id, reply_text) VALUES
- (1, 16, 'Your deferral request is received and will be handled confidentially by the chair.'),
- (2, 11, 'CS201 transfers as 3 credits toward your major. I will confirm with the registrar.'),
- (3, 13, 'Your appeal has been received and forwarded to the grading committee.'),
- (5, 11, 'Noted. The registrar will move CS305 to the later slot; re-check your timetable tomorrow.'),
- (5, 5,  'Thank you, confirmed it is fixed.'),
- (6, 16, 'The misconduct appeal AM-2041 is under review; you will be contacted privately.'),
- (7, 16, 'Your card has been reactivated at the east wing. Try again after one hour.'),
- (10, 12,'Approved. I have added the elective manually; welcome to the class.'),
- (12, 16,'Permits are issued at the facilities desk; bring your student ID.'),
+ (1, 16, 'Received. We are opening a confidential inquiry into how your NeuroLace proposal was handled. Do not discuss this externally.'),
+ (2, 11, 'Yes, you may update AgriSense until Friday.'),
+ (3, 13, 'Your MedChain appeal has been forwarded to the review panel.'),
+ (4, 16, 'This is a serious allegation against Professor Four. We have escalated it to the ethics board; please keep all correspondence.'),
+ (5, 11, 'The registrar will reschedule your exam slot; re-check your timetable tomorrow.'),
+ (6, 16, 'Thank you for reporting the shortlist leak. We are auditing access to the PocketLab file now.'),
+ (6, 6,  'I can send the group-chat screenshots if that would help.'),
+ (10, 12,'Approved. I have added you to the entrepreneurship elective.'),
+ (11, 16,'Noted. Professor Three has been recused from reviewing FarmaPrint pending a conflict-of-interest review.'),
  (13, 12,'Extension granted. New deadline is Friday 5pm.'),
- (16, 17,'IT has reset the eduroam profile for the lab; forget the network and reconnect.'),
- (17, 14,'Yes, with a signed supervisor agreement your internship counts for 6 credits.');
+ (15, 16,'We take allegations of grade manipulation seriously. An investigation into Professor Two is underway; this is strictly confidential.'),
+ (17, 14,'A venture-fund internship can count for 6 credits with a signed learning agreement.'),
+ (18, 16,'Please bring the screenshots to my office. This whistleblower report will be handled confidentially.');
