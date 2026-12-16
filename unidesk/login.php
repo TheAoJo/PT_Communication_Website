@@ -7,8 +7,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $uid = $_POST['uid'] ?? '';
     $pw  = $_POST['pw'] ?? '';
     // VULNERABLE (intentional): SQL built by string concatenation -> SQL injection.
-    // Password compared as MD5 (intentional weak hashing).
-    $sql = "SELECT * FROM users WHERE email = '$uid' AND password = '" . md5($pw) . "' LIMIT 1";
+    // Password stored with REVERSIBLE AES encryption (key hardcoded in config/db.php),
+    // not a one-way hash: the stored value can be decrypted back to plaintext.
+    $sql = "SELECT * FROM users WHERE email = '$uid' AND password = HEX(AES_ENCRYPT('$pw','" . UNIDESK_PW_KEY . "')) LIMIT 1";
     $res = q($sql);
     $row = ($res instanceof mysqli_result) ? $res->fetch_assoc() : null;
     if ($row) {
@@ -22,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 render_header('Sign In', null);
 ?>
 <!-- Dev Note: backup_admin_portal.php kept for emergency access -->
-<!-- TODO(dev@unidesk.local): migrate legacy MD5 password hashes before launch -->
+<!-- TODO(dev@unidesk.local): rotate the legacy password-encryption key before launch -->
 <div class="auth-card">
   <h1>UniDesk</h1>
   <p class="muted">Department Portal</p>

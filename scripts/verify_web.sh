@@ -12,6 +12,10 @@ s=$(sudo mysql -N -e "SELECT COUNT(*) FROM unidesk.users WHERE role='student'" 2
 p=$(sudo mysql -N -e "SELECT COUNT(*) FROM unidesk.users WHERE role='professor'" 2>/dev/null)
 c=$(sudo mysql -N -e "SELECT COUNT(*) FROM unidesk.users WHERE role='chair'" 2>/dev/null)
 [ "$s" = "10" ] && [ "$p" = "5" ] && [ "$c" = "2" ] && ck 1 "T1 roster (10 students / 5 professors / 2 chairs)" || ck 0 "T1 roster (got students='$s' professors='$p' chairs='$c')"
+ps=$(sudo mysql -N -e "SELECT COUNT(*) FROM unidesk.project_submissions" 2>/dev/null)
+iq=$(sudo mysql -N -e "SELECT COUNT(*) FROM unidesk.inquiries" 2>/dev/null)
+ir=$(sudo mysql -N -e "SELECT COUNT(*) FROM unidesk.inquiry_replies" 2>/dev/null)
+[ "$ps" -ge 20 ] && [ "$iq" -ge 18 ] && [ "$ir" -ge 12 ] && ck 1 "T1 seed content (submissions>=20, inquiries>=18, replies>=12)" || ck 0 "T1 seed content (got submissions='$ps' inquiries='$iq' replies='$ir')"
 
 # --- Task 2: css ---
 curl -s "$B/assets/css/style.css" | grep -q "#1E3A8A" && ck 1 "T2 stylesheet served" || ck 0 "T2 stylesheet served"
@@ -19,6 +23,8 @@ curl -s "$B/assets/css/style.css" | grep -q "#1E3A8A" && ck 1 "T2 stylesheet ser
 # --- Task 3: login / SQLi / guard / bad creds ---
 curl -s -i -c /tmp/cj -d "uid=student1@unidesk.local&pw=Password1" "$B/login.php" | grep -qi "location:.*student_dashboard" && ck 1 "T3 normal login" || ck 0 "T3 normal login"
 curl -s -i --data-urlencode "uid=' OR 1=1 -- -" --data-urlencode "pw=x" "$B/login.php" | grep -qi "location:.*dashboard" && ck 1 "T3 SQLi auth bypass" || ck 0 "T3 SQLi auth bypass"
+dec=$(sudo mysql -N -e "SELECT AES_DECRYPT(UNHEX(password),'un1desk-l3gacy-aes-key') FROM unidesk.users WHERE email='student1@unidesk.local'" 2>/dev/null)
+[ "$dec" = "Password1" ] && ck 1 "T3 stored password reversibly decrypts (AES key from source)" || ck 0 "T3 password decrypt (got '$dec')"
 curl -s -d "uid=nobody@x&pw=wrong" "$B/login.php" | grep -qi "Invalid" && ck 1 "T3 bad creds handled" || ck 0 "T3 bad creds handled"
 curl -s -i "$B/student_dashboard.php" | grep -qi "location:.*login" && ck 1 "T3 logged-out guard" || ck 0 "T3 logged-out guard"
 

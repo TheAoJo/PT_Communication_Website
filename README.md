@@ -44,7 +44,7 @@ wsl --shutdown
 
 ## Seed logins (lab-only)
 
-Login is by **email**; passwords are stored as MD5 (crackable by design).
+Login is by **email**; passwords are stored with **reversible AES encryption** and the key is hardcoded in source (`unidesk/config/db.php`), so every stored password is decryptable by design.
 
 | Role | Email | Password |
 |---|---|---|
@@ -60,6 +60,7 @@ The weak SSH foothold is `labuser` / `labuser123` (unprivileged by design).
 | Where | Vulnerability | Stage |
 |---|---|---|
 | `login.php` | SQL injection (auth bypass) | Web fundamentals |
+| `config/db.php` + `users.password` | Reversible password encryption (AES key hardcoded in source) | Post-exploitation / loot |
 | `submit_project.php` | Unrestricted file upload → RCE | Payloads & shells |
 | `view_inquiry.php` | IDOR (read others' confidential inquiries) | Web proxies |
 | `inquiry_portal.php` | Stored XSS (fires in staff dashboard) | Web proxies |

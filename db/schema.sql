@@ -1,10 +1,10 @@
--- UniDesk schema (MySQL). Weak password storage (MD5) is intentional for the lab.
+-- UniDesk schema (MySQL). Weak password storage (reversible AES) is intentional for the lab.
 CREATE TABLE IF NOT EXISTS users (
   user_id INT AUTO_INCREMENT PRIMARY KEY,
   university_id VARCHAR(20) UNIQUE NOT NULL,
   full_name VARCHAR(100) NOT NULL,
   email VARCHAR(100) UNIQUE NOT NULL,
-  password VARCHAR(255) NOT NULL,          -- MD5, intentionally weak (hash-cracking exercise)
+  password VARCHAR(255) NOT NULL,          -- HEX(AES_ENCRYPT(pw,key)), intentionally reversible (decryption exercise)
   role ENUM('student','professor','chair') DEFAULT 'student'
 );
 
