@@ -38,14 +38,29 @@ wsl --shutdown
 
 ## Seed accounts (lab-only)
 
+Roster: **10 students, 5 professors, 2 chairs** (17 users). Login is by **email**; passwords are stored as MD5 (crackable).
+
 | Role | Email (login) | Password |
 |---|---|---|
 | student | student1@unidesk.local | Password1 |
 | student | student2@unidesk.local | summer2024 |
+| student | student3@unidesk.local | autumn2024 |
+| student | student4@unidesk.local | winter2024 |
+| student | student5@unidesk.local | spring2024 |
+| student | student6@unidesk.local | hunter2 |
+| student | student7@unidesk.local | autumn2023 |
+| student | student8@unidesk.local | football |
+| student | student9@unidesk.local | letmein |
+| student | student10@unidesk.local | trustno1 |
 | professor | prof@unidesk.local | Teach!123 |
+| professor | prof2@unidesk.local | Grade!2024 |
+| professor | prof3@unidesk.local | Research99 |
+| professor | prof4@unidesk.local | Tenure2023 |
+| professor | prof5@unidesk.local | Lectures1 |
 | chair | chair@unidesk.local | chairboss |
+| chair | chair2@unidesk.local | deanlist22 |
 
-Login is by **email**. Passwords are stored as MD5 (crackable).
+The two **confidential** inquiries (student2, student4) are the IDOR targets.
 
 ## Open ports (after `services`)
 
